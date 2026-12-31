@@ -91,6 +91,7 @@ private fun LockPreview(
  wallpaper: Uri?, subject: Uri?, showDate: Boolean, showNotifications: Boolean,
  showBattery: Boolean, showMedia: Boolean, scale: Float, spacing: Float, panelHeight: Float, now: LocalDateTime
 ) {
+ val context = LocalContext.current
  Box(Modifier.fillMaxSize()) {
   if (wallpaper != null) {
    AsyncImage(wallpaper, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
