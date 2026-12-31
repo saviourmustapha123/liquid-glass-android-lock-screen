@@ -4,6 +4,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.provider.MediaStore
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
@@ -32,6 +33,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.LocalContext
 import coil.compose.AsyncImage
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
@@ -137,9 +139,9 @@ private fun LockPreview(
     }
    }
    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-    GlassIconButton(Icons.Default.FlashlightOn, "Flashlight") { }
+    GlassIconButton(Icons.Default.FlashlightOn, "Flashlight") { Toast.makeText(context, "Torch control is scheduled for the device-integration milestone.", Toast.LENGTH_SHORT).show() }
     Box(Modifier.width(110.dp).height(5.dp).clip(CircleShape).background(Color.White.copy(alpha = .75f)))
-    GlassIconButton(Icons.Default.CameraAlt, "Camera shortcut") { }
+    GlassIconButton(Icons.Default.CameraAlt, "Camera shortcut") {\n     runCatching { context.startActivity(Intent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA)) }\n      .onFailure { Toast.makeText(context, "No camera app is available.", Toast.LENGTH_SHORT).show() }\n    }
    }
   }
  }
