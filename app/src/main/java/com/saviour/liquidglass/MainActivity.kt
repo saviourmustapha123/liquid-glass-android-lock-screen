@@ -142,7 +142,10 @@ private fun LockPreview(
    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
     GlassIconButton(Icons.Default.FlashlightOn, "Flashlight") { Toast.makeText(context, "Torch control is scheduled for the device-integration milestone.", Toast.LENGTH_SHORT).show() }
     Box(Modifier.width(110.dp).height(5.dp).clip(CircleShape).background(Color.White.copy(alpha = .75f)))
-    GlassIconButton(Icons.Default.CameraAlt, "Camera shortcut") {\n     runCatching { context.startActivity(Intent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA)) }\n      .onFailure { Toast.makeText(context, "No camera app is available.", Toast.LENGTH_SHORT).show() }\n    }
+    GlassIconButton(Icons.Default.CameraAlt, "Camera shortcut") {
+     runCatching { context.startActivity(Intent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA)) }
+      .onFailure { Toast.makeText(context, "No camera app is available.", Toast.LENGTH_SHORT).show() }
+    }
    }
   }
  }
