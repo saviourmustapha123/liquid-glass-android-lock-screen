@@ -48,7 +48,7 @@ val downloadClockFont by tasks.registering {
         URL("https://raw.githubusercontent.com/google/fonts/main/ofl/robotoflex/RobotoFlex%5BGRAD%2Copsz%2Cslnt%2Cwdth%2Cwght%5D.ttf").openStream().use { input ->
             fontFile.asFile.outputStream().use { output -> input.copyTo(output) }
         }
-        java.net.URL("https://raw.githubusercontent.com/google/fonts/main/ofl/robotoflex/OFL.txt").openStream().use { input ->
+        URL("https://raw.githubusercontent.com/google/fonts/main/ofl/robotoflex/OFL.txt").openStream().use { input ->
             licenseFile.asFile.outputStream().use { output -> input.copyTo(output) }
         }
     }
