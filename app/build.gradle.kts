@@ -1,3 +1,5 @@
+import java.net.URL
+
 plugins {
  id("com.android.application")
  id("org.jetbrains.kotlin.android")
@@ -43,7 +45,7 @@ val downloadClockFont by tasks.registering {
     doLast {
         fontFile.asFile.parentFile.mkdirs()
         licenseFile.asFile.parentFile.mkdirs()
-        java.net.URL("https://raw.githubusercontent.com/google/fonts/main/ofl/robotoflex/RobotoFlex%5BGRAD%2Copsz%2Cslnt%2Cwdth%2Cwght%5D.ttf").openStream().use { input ->
+        URL("https://raw.githubusercontent.com/google/fonts/main/ofl/robotoflex/RobotoFlex%5BGRAD%2Copsz%2Cslnt%2Cwdth%2Cwght%5D.ttf").openStream().use { input ->
             fontFile.asFile.outputStream().use { output -> input.copyTo(output) }
         }
         java.net.URL("https://raw.githubusercontent.com/google/fonts/main/ofl/robotoflex/OFL.txt").openStream().use { input ->
