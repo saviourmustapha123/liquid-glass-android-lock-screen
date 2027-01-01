@@ -26,11 +26,14 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontVariation
+import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -57,7 +60,9 @@ private fun LiquidGlassApp() {
  var battery by remember { mutableStateOf(true) }
  var media by remember { mutableStateOf(true) }
  var scale by remember { mutableFloatStateOf(1f) }
- var clockHeight by remember { mutableFloatStateOf(1.25f) }
+ var clockFigureHeight by remember { mutableFloatStateOf(788f) }
+ var clockWidth by remember { mutableFloatStateOf(52f) }
+ var clockWeight by remember { mutableFloatStateOf(300f) }
  var spacing by remember { mutableFloatStateOf(0f) }
  var panelHeight by remember { mutableFloatStateOf(1f) }
  var privacy by remember { mutableStateOf("Hide message") }
@@ -68,7 +73,7 @@ private fun LiquidGlassApp() {
 
  MaterialTheme(colorScheme = darkColorScheme(background = Color(0xFF090D18), surface = Color(0xFF151C2B))) {
   Box(Modifier.fillMaxSize().background(Color(0xFF090D18))) {
-   LockPreview(wallpaper, subject, date, notifications, battery, media, scale, clockHeight, spacing, panelHeight, now)
+   LockPreview(wallpaper, subject, date, notifications, battery, media, scale, clockFigureHeight, clockWidth, clockWeight, spacing, panelHeight, now)
    Row(Modifier.align(Alignment.TopEnd).padding(18.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
     GlassIconButton(Icons.Default.ImageIcon, "Choose wallpaper") { wallpaperPicker.launch("image/*") }
     GlassIconButton(Icons.Default.Tune, "Customise") { studio = !studio }
@@ -76,7 +81,7 @@ private fun LiquidGlassApp() {
    if (studio) {
     StudioPanel(
      Modifier.align(Alignment.BottomCenter), date, { date = it }, notifications, { notifications = it },
-     battery, { battery = it }, media, { media = it }, scale, { scale = it }, clockHeight, { clockHeight = it }, spacing, { spacing = it },
+     battery, { battery = it }, media, { media = it }, scale, { scale = it }, clockFigureHeight, { clockFigureHeight = it }, clockWidth, { clockWidth = it }, clockWeight, { clockWeight = it }, spacing, { spacing = it },
      panelHeight, { panelHeight = it }, privacy, { privacy = it },
      { wallpaperPicker.launch("image/*") }, { subjectPicker.launch("image/*") }, { studio = false }
     )
@@ -89,11 +94,19 @@ private fun LiquidGlassApp() {
 }
 
 @Composable
+@OptIn(ExperimentalTextApi::class)
 private fun LockPreview(
  wallpaper: Uri?, subject: Uri?, showDate: Boolean, showNotifications: Boolean,
- showBattery: Boolean, showMedia: Boolean, scale: Float, clockHeight: Float, spacing: Float, panelHeight: Float, now: LocalDateTime
+ showBattery: Boolean, showMedia: Boolean, scale: Float, clockFigureHeight: Float, clockWidth: Float, clockWeight: Float, spacing: Float, panelHeight: Float, now: LocalDateTime
 ) {
  val context = LocalContext.current
+ val clockFont = remember(clockFigureHeight, clockWidth, clockWeight) {
+  FontFamily(Font(R.font.robotoflex, weight = FontWeight(clockWeight.toInt()), variationSettings = FontVariation.Settings(
+   FontVariation.Setting("wdth", clockWidth),
+   FontVariation.Setting("YTFI", clockFigureHeight),
+   FontVariation.Setting("opsz", 72f)
+  )))
+ }
  Box(Modifier.fillMaxSize()) {
   if (wallpaper != null) {
    AsyncImage(wallpaper, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
@@ -109,10 +122,9 @@ private fun LockPreview(
    if (showDate) Text(now.format(DateTimeFormatter.ofPattern("EEEE, d MMMM")),
     color = Color.White.copy(alpha = .88f), fontSize = 15.sp)
    Text(now.format(DateTimeFormatter.ofPattern("HH:mm")), color = Color.White,
-    fontSize = (88 * scale).sp, fontWeight = FontWeight.Light, letterSpacing = spacing.sp,
+    fontSize = (88 * scale).sp, fontWeight = FontWeight(clockWeight.toInt()), letterSpacing = spacing.sp,
     lineHeight = (92 * scale).sp, textAlign = TextAlign.Center,
-    fontFamily = androidx.compose.ui.text.font.FontFamily(android.graphics.Typeface.create("sans-serif-condensed", android.graphics.Typeface.NORMAL)),
-    modifier = Modifier.graphicsLayer(scaleY = clockHeight))
+    fontFamily = clockFont)
   }
   if (subject != null) AsyncImage(subject, "Foreground subject",
    Modifier.fillMaxWidth(.86f).height(370.dp).align(Alignment.Center).padding(top = 30.dp),
@@ -176,7 +188,8 @@ private fun StudioPanel(
  modifier: Modifier, date: Boolean, onDate: (Boolean) -> Unit,
  notifications: Boolean, onNotifications: (Boolean) -> Unit,
  battery: Boolean, onBattery: (Boolean) -> Unit, media: Boolean, onMedia: (Boolean) -> Unit,
- scale: Float, onScale: (Float) -> Unit, clockHeight: Float, onClockHeight: (Float) -> Unit,
+ scale: Float, onScale: (Float) -> Unit, clockFigureHeight: Float, onClockFigureHeight: (Float) -> Unit,
+ clockWidth: Float, onClockWidth: (Float) -> Unit, clockWeight: Float, onClockWeight: (Float) -> Unit,
  spacing: Float, onSpacing: (Float) -> Unit,
  height: Float, onHeight: (Float) -> Unit, privacy: String, onPrivacy: (String) -> Unit,
  onWallpaper: () -> Unit, onSubject: () -> Unit, onClose: () -> Unit
@@ -203,7 +216,9 @@ private fun StudioPanel(
     }
    }
    SliderSetting("Clock size (overall)", scale, .65f, 1.35f, onScale)
-   SliderSetting("Clock digit height / vertical stretch", clockHeight, .85f, 1.8f, onClockHeight)
+   SliderSetting("Digit height (true font axis)", clockFigureHeight, 560f, 788f, onClockFigureHeight)
+   SliderSetting("Digit width", clockWidth, 25f, 151f, onClockWidth)
+   SliderSetting("Digit weight", clockWeight, 100f, 1000f, onClockWeight)
    SliderSetting("Clock letter spacing", spacing, -2f, 8f, onSpacing)
    SliderSetting("Glass panel height", height, .65f, 1.5f, onHeight)
    Text("Additional Android controls will be integrated in later milestones.",
