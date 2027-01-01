@@ -26,6 +26,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -56,6 +57,7 @@ private fun LiquidGlassApp() {
  var battery by remember { mutableStateOf(true) }
  var media by remember { mutableStateOf(true) }
  var scale by remember { mutableFloatStateOf(1f) }
+ var clockHeight by remember { mutableFloatStateOf(1.25f) }
  var spacing by remember { mutableFloatStateOf(0f) }
  var panelHeight by remember { mutableFloatStateOf(1f) }
  var privacy by remember { mutableStateOf("Hide message") }
@@ -66,7 +68,7 @@ private fun LiquidGlassApp() {
 
  MaterialTheme(colorScheme = darkColorScheme(background = Color(0xFF090D18), surface = Color(0xFF151C2B))) {
   Box(Modifier.fillMaxSize().background(Color(0xFF090D18))) {
-   LockPreview(wallpaper, subject, date, notifications, battery, media, scale, spacing, panelHeight, now)
+   LockPreview(wallpaper, subject, date, notifications, battery, media, scale, clockHeight, spacing, panelHeight, now)
    Row(Modifier.align(Alignment.TopEnd).padding(18.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
     GlassIconButton(Icons.Default.ImageIcon, "Choose wallpaper") { wallpaperPicker.launch("image/*") }
     GlassIconButton(Icons.Default.Tune, "Customise") { studio = !studio }
@@ -74,7 +76,7 @@ private fun LiquidGlassApp() {
    if (studio) {
     StudioPanel(
      Modifier.align(Alignment.BottomCenter), date, { date = it }, notifications, { notifications = it },
-     battery, { battery = it }, media, { media = it }, scale, { scale = it }, spacing, { spacing = it },
+     battery, { battery = it }, media, { media = it }, scale, { scale = it }, clockHeight, { clockHeight = it }, spacing, { spacing = it },
      panelHeight, { panelHeight = it }, privacy, { privacy = it },
      { wallpaperPicker.launch("image/*") }, { subjectPicker.launch("image/*") }, { studio = false }
     )
@@ -89,7 +91,7 @@ private fun LiquidGlassApp() {
 @Composable
 private fun LockPreview(
  wallpaper: Uri?, subject: Uri?, showDate: Boolean, showNotifications: Boolean,
- showBattery: Boolean, showMedia: Boolean, scale: Float, spacing: Float, panelHeight: Float, now: LocalDateTime
+ showBattery: Boolean, showMedia: Boolean, scale: Float, clockHeight: Float, spacing: Float, panelHeight: Float, now: LocalDateTime
 ) {
  val context = LocalContext.current
  Box(Modifier.fillMaxSize()) {
@@ -108,7 +110,9 @@ private fun LockPreview(
     color = Color.White.copy(alpha = .88f), fontSize = 15.sp)
    Text(now.format(DateTimeFormatter.ofPattern("HH:mm")), color = Color.White,
     fontSize = (88 * scale).sp, fontWeight = FontWeight.Light, letterSpacing = spacing.sp,
-    lineHeight = (92 * scale).sp, textAlign = TextAlign.Center)
+    lineHeight = (92 * scale).sp, textAlign = TextAlign.Center,
+    fontFamily = androidx.compose.ui.text.font.FontFamily(android.graphics.Typeface.create("sans-serif-condensed", android.graphics.Typeface.NORMAL)),
+    modifier = Modifier.graphicsLayer(scaleY = clockHeight))
   }
   if (subject != null) AsyncImage(subject, "Foreground subject",
    Modifier.fillMaxWidth(.86f).height(370.dp).align(Alignment.Center).padding(top = 30.dp),
@@ -172,7 +176,8 @@ private fun StudioPanel(
  modifier: Modifier, date: Boolean, onDate: (Boolean) -> Unit,
  notifications: Boolean, onNotifications: (Boolean) -> Unit,
  battery: Boolean, onBattery: (Boolean) -> Unit, media: Boolean, onMedia: (Boolean) -> Unit,
- scale: Float, onScale: (Float) -> Unit, spacing: Float, onSpacing: (Float) -> Unit,
+ scale: Float, onScale: (Float) -> Unit, clockHeight: Float, onClockHeight: (Float) -> Unit,
+ spacing: Float, onSpacing: (Float) -> Unit,
  height: Float, onHeight: (Float) -> Unit, privacy: String, onPrivacy: (String) -> Unit,
  onWallpaper: () -> Unit, onSubject: () -> Unit, onClose: () -> Unit
 ) {
@@ -197,7 +202,8 @@ private fun StudioPanel(
      FilterChip(selected = privacy == option, onClick = { onPrivacy(option) }, label = { Text(option, fontSize = 10.sp) })
     }
    }
-   SliderSetting("Clock size", scale, .65f, 1.35f, onScale)
+   SliderSetting("Clock size (overall)", scale, .65f, 1.35f, onScale)
+   SliderSetting("Clock digit height / vertical stretch", clockHeight, .85f, 1.8f, onClockHeight)
    SliderSetting("Clock letter spacing", spacing, -2f, 8f, onSpacing)
    SliderSetting("Glass panel height", height, .65f, 1.5f, onHeight)
    Text("Additional Android controls will be integrated in later milestones.",
