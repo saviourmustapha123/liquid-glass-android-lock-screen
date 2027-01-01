@@ -32,3 +32,26 @@ dependencies {
  implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
  debugImplementation("androidx.compose.ui:ui-tooling")
 }
+
+
+// Fetch the open-licensed Roboto Flex variable font at build time.
+// This keeps the full variable axes (including YTFI numeral height) in the APK.
+val downloadClockFont by tasks.registering {
+    val fontFile = layout.projectDirectory.file("src/main/res/font/robotoflex.ttf")
+    val licenseFile = layout.projectDirectory.file("src/main/assets/fonts/RobotoFlex-OFL.txt")
+    outputs.files(fontFile, licenseFile)
+    doLast {
+        fontFile.asFile.parentFile.mkdirs()
+        licenseFile.asFile.parentFile.mkdirs()
+        java.net.URL("https://raw.githubusercontent.com/google/fonts/main/ofl/robotoflex/RobotoFlex%5BGRAD%2Copsz%2Cslnt%2Cwdth%2Cwght%5D.ttf").openStream().use { input ->
+            fontFile.asFile.outputStream().use { output -> input.copyTo(output) }
+        }
+        java.net.URL("https://raw.githubusercontent.com/google/fonts/main/ofl/robotoflex/OFL.txt").openStream().use { input ->
+            licenseFile.asFile.outputStream().use { output -> input.copyTo(output) }
+        }
+    }
+}
+
+tasks.named("preBuild").configure {
+    dependsOn(downloadClockFont)
+}
